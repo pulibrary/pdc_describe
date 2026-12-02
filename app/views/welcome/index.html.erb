@@ -15,8 +15,8 @@
   </div>
 <% end %>
   <div>
-  <% if Flipflop.entra_message? %>
-    <div class="alert alert-warning" role="alert">
+  <% if Flipflop.homepage_message? %>
+    <div id="homepage-message" class="alert alert-warning" role="alert">
       PDC Describe now uses the Princeton-branded Microsoft sign-in page instead of the previous Central Authentication Service (CAS) login screen. See the <%= link_to("OIT announcement", "https://oit.princeton.edu/news/new-sign-experience", target: "_blank") %> for more info.
     </div>
   <% end %>
