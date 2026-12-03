@@ -13,22 +13,11 @@ RSpec.describe Users::OmniauthCallbacksController do
       expect(flash[:notice]).to eq("Successfully authenticated from Princeton Central Authentication Service account.")
     end
 
-    context "entra enabled" do
-      let(:test_strategy) { Flipflop::FeatureSet.current.test! }
-
-      before do
-        test_strategy.switch!(:entra_login, true)
-      end
-      after do
-        test_strategy.switch!(:entra_login, false)
-      end
-
-      it "redirects to home page with success notice" do
-        allow(User).to receive(:from_entra) { FactoryBot.create(:user) }
-        get :entra_id
-        expect(response).to redirect_to(root_path)
-        expect(flash[:notice]).to eq("Successfully authenticated from Entra ID account.")
-      end
+    it "redirects to home page with success notice for entra users" do
+      allow(User).to receive(:from_entra) { FactoryBot.create(:user) }
+      get :entra_id
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq("Successfully authenticated from Entra ID account.")
     end
   end
 
@@ -42,24 +31,13 @@ RSpec.describe Users::OmniauthCallbacksController do
       expect(User.first.uid).to eq("test_user_example_com")
     end
 
-    context "entra enabled" do
-      let(:test_strategy) { Flipflop::FeatureSet.current.test! }
-
-      before do
-        test_strategy.switch!(:entra_login, true)
-      end
-      after do
-        test_strategy.switch!(:entra_login, false)
-      end
-
-      it "redirects an entra user to home page with success notice" do
-        allow(User).to receive(:from_entra) { FactoryBot.create(:user, uid: "entra_user_id", email: "entra_user@example.com") }
-        get :entra_id
-        expect(response).to redirect_to(root_path)
-        expect(flash[:notice]).to eq("Successfully authenticated from Entra ID account.")
-        expect(User.first.email).to eq("entra_user@example.com")
-        expect(User.first.uid).to eq("entra_user_id")
-      end
+    it "redirects an entra user to home page with success notice" do
+      allow(User).to receive(:from_entra) { FactoryBot.create(:user, uid: "entra_user_id", email: "entra_user@example.com") }
+      get :entra_id
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq("Successfully authenticated from Entra ID account.")
+      expect(User.first.email).to eq("entra_user@example.com")
+      expect(User.first.uid).to eq("entra_user_id")
     end
   end
 
@@ -114,22 +92,11 @@ RSpec.describe Users::OmniauthCallbacksController do
       expect(flash[:notice]).to eq("You are not authorized")
     end
 
-    context "entra enabled" do
-      let(:test_strategy) { Flipflop::FeatureSet.current.test! }
-
-      before do
-        test_strategy.switch!(:entra_login, true)
-      end
-      after do
-        test_strategy.switch!(:entra_login, false)
-      end
-
-      it "redirects to home page with warning notice" do
-        allow(User).to receive(:from_entra) { nil }
-        get :entra_id
-        expect(response).to redirect_to(root_path)
-        expect(flash[:notice]).to eq("You are not authorized")
-      end
+    it "redirects to home page with warning notice for entra users" do
+      allow(User).to receive(:from_entra) { nil }
+      get :entra_id
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq("You are not authorized")
     end
   end
 end

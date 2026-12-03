@@ -124,56 +124,46 @@ RSpec.describe User, type: :model do
   end
 
   describe "#from_entra" do
-    context "entra enabled" do
-      let(:test_strategy) { Flipflop::FeatureSet.current.test! }
-      before do
-        test_strategy.switch!(:entra_login, true)
-      end
-      after do
-        test_strategy.switch!(:entra_login, false)
-      end
+    it "sets the entra info on new" do
+      user = described_class.from_entra(access_token_entra)
+      expect(user.email).to eq "entira.user@example.edu"
+      expect(user.given_name).to eq "Entira"
+      expect(user.family_name).to eq "User"
+      expect(user.full_name).to eq "Entira User"
+      expect(user.uid).to eq "entra_user_example_edu"
+    end
 
-      it "sets the entra info on new" do
+    context "when the email is a princeton.edu email" do
+      it "sets the uid to the local part of the email" do
+        access_token_entra.extra.raw_info.preferred_username = "entra_user@princeton.edu"
         user = described_class.from_entra(access_token_entra)
         expect(user.email).to eq "entira.user@example.edu"
         expect(user.given_name).to eq "Entira"
         expect(user.family_name).to eq "User"
         expect(user.full_name).to eq "Entira User"
-        expect(user.uid).to eq "entra_user_example_edu"
+        expect(user.uid).to eq "entra_user"
       end
+    end
 
-      context "when the email is a princeton.edu email" do
-        it "sets the uid to the local part of the email" do
-          access_token_entra.extra.raw_info.preferred_username = "entra_user@princeton.edu"
-          user = described_class.from_entra(access_token_entra)
-          expect(user.email).to eq "entira.user@example.edu"
-          expect(user.given_name).to eq "Entira"
-          expect(user.family_name).to eq "User"
-          expect(user.full_name).to eq "Entira User"
-          expect(user.uid).to eq "entra_user"
-        end
-      end
+    it "updates an existing user with entra info" do
+      # Create a user without entra info
+      described_class.where(uid: "entra_user_example_edu").delete_all
+      user = described_class.new(uid: "entra_user_example_edu", email: "entra_user@example.edu")
+      user.save!
 
-      it "updates an existing user with entra info" do
-        # Create a user without entra info
-        described_class.where(uid: "entra_user_example_edu").delete_all
-        user = described_class.new(uid: "entra_user_example_edu", email: "entra_user@example.edu")
-        user.save!
+      # Update the user with entra info
+      user = described_class.from_entra(access_token_entra)
+      expect(user.email).to eq "entira.user@example.edu"
+      expect(user.given_name).to eq "Entira"
+      expect(user.family_name).to eq "User"
+      expect(user.full_name).to eq "Entira User"
+    end
 
-        # Update the user with entra info
-        user = described_class.from_entra(access_token_entra)
-        expect(user.email).to eq "entira.user@example.edu"
-        expect(user.given_name).to eq "Entira"
-        expect(user.family_name).to eq "User"
-        expect(user.full_name).to eq "Entira User"
-      end
-
-      context "a guest entra user" do
-        it "redirects to home page with success notice" do
-          user = described_class.from_entra(access_token_entra_guest)
-          expect(user.email).to eq "guest.user@example.com"
-          expect(user.uid).to eq "guest_user_example_com"
-        end
+    context "a guest entra user" do
+      it "redirects to home page with success notice" do
+        user = described_class.from_entra(access_token_entra_guest)
+        expect(user.email).to eq "guest.user@example.com"
+        expect(user.uid).to eq "guest_user_example_com"
       end
     end
   end
