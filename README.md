@@ -185,8 +185,7 @@ We utilize rolling deployments to production.  When a new release is ready to de
      cap --hosts=pdc-describe-prod2.princeton.edu production application:serve_from_nginx
      ```
 
-## Documnetation
-# PDC Describe Docs Index
+## PDC Describe Docs Index
 
 Index of the files in [`docs/`](https://github.com/pulibrary/pdc_describe/tree/main/docs) (as of 2026-12-04).
 
@@ -199,7 +198,7 @@ Index of the files in [`docs/`](https://github.com/pulibrary/pdc_describe/tree/m
 | [how_to_delete_a_work](https://github.com/pulibrary/pdc_describe/blob/main/docs/how_to_delete_a_work.md) | How to delete a work |
 | [how_to_generate_migration_spreadsheet](https://github.com/pulibrary/pdc_describe/blob/main/docs/how_to_generate_migration_spreadsheet.md) | How to generate a migration spreadsheet |
 | [mail](https://github.com/pulibrary/pdc_describe/blob/main/docs/mail.md) | Mailcatcher & Emails vs Notifications |
-| [manually_release_embargo](https://github.com/pulibrary/pdc_describe/blob/main/docs/mainually_release_embargo.md) | Release an Embargo |
+| [manually_release_embargo](https://github.com/pulibrary/pdc_describe/blob/main/docs/manually_release_embargo.md) | Release an Embargo |
 | [monitoring](https://github.com/pulibrary/pdc_describe/blob/main/docs/monitoring.md) | Monitoring |
 | [orcid_import](https://github.com/pulibrary/pdc_describe/blob/main/docs/orcid_import.md) | ORCID ID import |
 | [preservation_recreate](https://github.com/pulibrary/pdc_describe/blob/main/docs/preservation_recreate.md) | Preservation |
