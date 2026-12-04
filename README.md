@@ -185,8 +185,7 @@ We utilize rolling deployments to production.  When a new release is ready to de
      cap --hosts=pdc-describe-prod2.princeton.edu production application:serve_from_nginx
      ```
 
-## Documnetation
-# PDC Describe Docs Index
+## PDC Describe Docs Index
 
 Index of the files in [`docs/`](https://github.com/pulibrary/pdc_describe/tree/main/docs) (as of 2026-12-04).
 
