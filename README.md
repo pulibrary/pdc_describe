@@ -116,50 +116,6 @@ We use DataCite to mint DOIs and in production you must to define the `DATACITE_
 
 RDSS uses the same [release and deployment process](https://github.com/pulibrary/rdss-handbook/blob/main/release_process.md) for all projects.
 
-## Sidekiq
-
-Background jobs in staging and production are run via [sidekiq](https://sidekiq.org/). You can go to `https://pdc-describe-staging.princeton.edu/describe/sidekiq` or `https://pdc-describe-prod.princeton.edu/describe/sidekiq` to see the sidekiq dashboard.
-
-Sidekiq jobs are stored in a central redis on pdc-describe-redis-prod1.lib.princeton.edu or pdc-describe-redis-staging1.lib.princeton.edu.  Sidekiq then has workers on each application box working off the list of jobs for staging or production
-
-```mermaid
----
-title: Sidekiq Environment
----
-graph TD
-redis@{ shape: lin-cyl, label: "Central Redis" }
-subgraph Application Sever
-   rails1[Rails application]
-   workers1[Sidekiq Workers]
-end
-
-subgraph Application Sever
-   rails2[Rails application]
-   workers2[Sidekiq Workers]
-end
-rails1 --> redis
-rails2 --> redis
-workers2 <--> redis
-workers1 <--> redis
-```
-
-## Mail
-
-### Mail on Development
-Mailcatcher is a gem that can also be installed locally.  See the [mailcatcher documentation](https://mailcatcher.me/) for how to run it on your machine.
-
-### Mail on Staging
-To See mail that has been sent on the staging server you can utilize capistrano to open up both mailcatcher consoles in your browser.
-
-```
-cap staging  mailcatcher:console
-```
-
-Look in your default browser for the consoles
-
-### Mail on Production
-Emails on production are sent via [Pony Express](https://github.com/pulibrary/pul-it-handbook/blob/f54dfdc7ada1ff993a721f6edb4aa1707bb3a3a5/services/smtp-mail-server.md).
-
 ## Admin users in Production
 To add a new user as an admin (e.g., so they can migrate data from DataSpace), use the rails console on the production system:
 ```
@@ -229,26 +185,31 @@ We utilize rolling deployments to production.  When a new release is ready to de
      cap --hosts=pdc-describe-prod2.princeton.edu production application:serve_from_nginx
      ```
 
-### Manually releasing an embargo
-If you need to release an embargo manually you can do it via the command line.
+## Documnetation
+# PDC Describe Docs Index
 
-First launch the Rails console: `bundle exec rails console` and run the following commands (make sure to use the `id` of the work that you are interested )
+Index of the files in [`docs/`](https://github.com/pulibrary/pdc_describe/tree/main/docs) (as of 2026-12-04).
 
-```
-work = Work.find(<id>)
-work.embargo_date = Time.zone.now.to_date-1
-work.save!
-```
+| File | Topic |
+|------|-------|
+| [bulk_metadata_updates](https://github.com/pulibrary/pdc_describe/blob/main/docs/bulk_metadata_updates.md) | Bulk Metadata Updates |
+| [file_and_directory_counts](https://github.com/pulibrary/pdc_describe/blob/main/docs/file_and_directory_counts.md) | File and directory counts in PDC |
+| [guest_access_account](https://github.com/pulibrary/pdc_describe/blob/main/docs/guest_access_account.md) | Guest Accounts |
+| [how_to_add_postdated_provenance](https://github.com/pulibrary/pdc_describe/blob/main/docs/how_to_add_postdated_provenance.md) | How to add postdated provenance |
+| [how_to_delete_a_work](https://github.com/pulibrary/pdc_describe/blob/main/docs/how_to_delete_a_work.md) | How to delete a work |
+| [how_to_generate_migration_spreadsheet](https://github.com/pulibrary/pdc_describe/blob/main/docs/how_to_generate_migration_spreadsheet.md) | How to generate a migration spreadsheet |
+| [mail](https://github.com/pulibrary/pdc_describe/blob/main/docs/mail.md) | Mailcatcher & Emails vs Notifications |
+| [manually_release_embargo](https://github.com/pulibrary/pdc_describe/blob/main/docs/mainually_release_embargo.md) | Release an Embargo |
+| [monitoring](https://github.com/pulibrary/pdc_describe/blob/main/docs/monitoring.md) | Monitoring |
+| [orcid_import](https://github.com/pulibrary/pdc_describe/blob/main/docs/orcid_import.md) | ORCID ID import |
+| [preservation_recreate](https://github.com/pulibrary/pdc_describe/blob/main/docs/preservation_recreate.md) | Preservation |
+| [rebuild_servers](https://github.com/pulibrary/pdc_describe/blob/main/docs/rebuild_servers.md) | Rebuilding the servers |
+| [revoke_a_work](https://github.com/pulibrary/pdc_describe/blob/main/docs/revoke_a_work.md) | Revoking a Work |
+| [s3_log_files](https://github.com/pulibrary/pdc_describe/blob/main/docs/s3_log_files.md) | S3 Log Files |
+| [sidekiq_jobs](https://github.com/pulibrary/pdc_describe/blob/main/docs/sidekiq_jobs.md) | Background Jobs and how we configure Sidekiq |
+| [smoke_test](https://github.com/pulibrary/pdc_describe/blob/main/docs/smoke_test.md) | Performing a manual smoke test of the system |
+| [test_data_in_production](https://github.com/pulibrary/pdc_describe/blob/main/docs/test_data_in_production.md) | How to move data from test fixtures to production |
+| [wizard_flow](https://github.com/pulibrary/pdc_describe/blob/main/docs/wizard_flow.md) | Wizard flow |
+| [work_states](https://github.com/pulibrary/pdc_describe/blob/main/docs/work_states.md) | Work States |
 
-Then, run the rake task to make sure the files are moved from the embargo AWS bucket to the post-curation bucket.
-```
-bundle exec rake embargo:release
-```
 
-When you run the rake task you should see `Releasing embargo for work <id>`
-
-After you have done this the files for the work will be picked up by PDC Discovery next time it indexes the data (typically once an hour).  
-If there is a rush you can ssh onto pdc-discovery-prod1 and run following (changing the id).
-```
-bundle exec rake index:single_index[https://datacommons.princeton.edu/describe/works/<id>.json]
-```

@@ -1,3 +1,31 @@
+# Sidekiq
+
+Background jobs in staging and production are run via [sidekiq](https://sidekiq.org/). You can go to `https://pdc-describe-staging.princeton.edu/describe/sidekiq` or `https://pdc-describe-prod.princeton.edu/describe/sidekiq` to see the sidekiq dashboard.
+
+Sidekiq jobs are stored in a central redis on pdc-describe-redis-prod1.lib.princeton.edu or pdc-describe-redis-staging1.lib.princeton.edu.  Sidekiq then has workers on each application box working off the list of jobs for staging or production
+
+```mermaid
+---
+title: Sidekiq Environment
+---
+graph TD
+redis@{ shape: lin-cyl, label: "Central Redis" }
+subgraph Application Sever
+   rails1[Rails application]
+   workers1[Sidekiq Workers]
+end
+
+subgraph Application Sever
+   rails2[Rails application]
+   workers2[Sidekiq Workers]
+end
+rails1 --> redis
+rails2 --> redis
+workers2 <--> redis
+workers1 <--> redis
+```
+## Failures
+
 To view the failed jobs queue you can go to: https://pdc-describe-prod.princeton.edu/describe/sidekiq/morgue
 
 If there are jobs in the "dead" queue the work-around to retry these jobs is as follow:
