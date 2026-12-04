@@ -29,16 +29,6 @@ class User < ApplicationRecord
     end
   end
 
-  def self.from_cas(access_token)
-    user = User.find_by(uid: safe_uid(access_token.uid))
-    if user.nil?
-      user = new_from_cas(access_token)
-    elsif user.provider.blank?
-      user.update_with_cas(access_token)
-    end
-    user
-  end
-
   def self.from_entra(access_token)
     uid = uid_from_access_token(access_token)
     user = User.find_by(uid:)
@@ -47,20 +37,6 @@ class User < ApplicationRecord
     elsif user.provider.blank?
       user.update_with_entra(access_token)
     end
-    user
-  end
-
-  # Create a new user with some basic information from CAS.
-  def self.new_from_cas(access_token)
-    user = User.new
-    user.provider = access_token.provider
-    user.uid = safe_uid(access_token.uid) # this is the netid
-    user.email = User.email_from_access_token(access_token)
-    user.given_name = access_token.extra.givenname || access_token.uid # Harriet
-    user.family_name = access_token.extra.sn || access_token.uid # Tubman
-    user.full_name = access_token.extra.displayname || access_token.uid # "Harriet Tubman"
-    user.default_group_id = Group.default_for_department(access_token.extra.departmentnumber)&.id
-    user.save!
     user
   end
 
@@ -94,16 +70,6 @@ class User < ApplicationRecord
     uid.gsub(/[^(0-9a-zA-Z_\-)]/, "_")
   end
 
-  def self.email_from_access_token(access_token)
-    if !access_token.extra.mail.nil?
-      # For typical Princeton accounts the email comes on the `email` field
-      access_token.extra.mail
-    elsif User.looks_like_email_address?(access_token.extra.givenname)
-      # For Guest Access Accounts (GAP) the email comes in the `givenname`
-      access_token.extra.givenname
-    end
-  end
-
   def self.email_from_access_token_entra(access_token)
     if !access_token.info.email.nil?
       # For Entra accounts the email comes on the `info.email` field
@@ -118,19 +84,9 @@ class User < ApplicationRecord
     URI::MailTo::EMAIL_REGEXP.match?(value)
   end
 
-  # Updates an existing User record with some information from CAS. This is useful
+  # Updates an existing User record with some information from Entra. This is useful
   # for records created before the user ever logged in (e.g. to grant them permissions
   # to groups).
-  def update_with_cas(access_token)
-    self.provider = access_token.provider
-    self.email = User.email_from_access_token(access_token)
-    self.given_name = access_token.extra.givenname || access_token.uid # Harriet
-    self.family_name = access_token.extra.sn || access_token.uid # Tubman
-    self.full_name = access_token.extra.displayname || access_token.uid # "Harriet Tubman"
-    self.default_group_id ||= Group.default_for_department(access_token.extra.departmentnumber)&.id
-    save!
-  end
-
   def update_with_entra(access_token)
     self.provider = access_token.info.provider
     self.email = User.email_from_access_token_entra(access_token)

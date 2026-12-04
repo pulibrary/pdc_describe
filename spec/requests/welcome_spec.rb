@@ -22,9 +22,11 @@ RSpec.describe "Home Page", type: :request do
     end
 
     context "Unauthenticated user" do
-      it "show the login button" do
+      it "shows the Entra login button" do
         get root_path
-        expect(response.body.include?("Log In")).to be true
+        expect(response.body).to include("Log In")
+        expect(response.body).to include(user_entra_id_omniauth_authorize_path)
+        expect(response.body).not_to include("/users/auth/cas")
       end
     end
   end

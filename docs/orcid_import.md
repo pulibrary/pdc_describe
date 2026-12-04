@@ -10,7 +10,7 @@ A shared copy of the spreadsheet with the net IDs added is [available here](http
 
 PPPL staff maintain a separate canonical copy of this dataset with PPPL email addresses and no net IDs.  Contact Chun Ly at PPPL for more information about this.
 
-In general, PPPL researchers have both a PPPL email address and a Princeton net ID/email address.  These are separate accounts with separate authentication, and only the Princeton accounts are able to be used to authenticate via CAS.
+In general, PPPL researchers have both a PPPL email address and a Princeton net ID/email address.  These are separate accounts with separate authentication, and only the Princeton accounts are able to sign in through Microsoft Entra ID.
 
 ### Loading into PDC Describe
 

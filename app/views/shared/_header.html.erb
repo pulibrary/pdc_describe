@@ -13,7 +13,7 @@
         <% if current_user %>
         <%= render 'shared/user_actions' %>
         <% else %>
-          <%= button_to "Log In", user_entra_id_omniauth_authorize_path , class: "btn btn-primary log-in", style: "background-color: #3f76ca" %>
+          <%= button_to "Log In", user_entra_id_omniauth_authorize_path, class: "btn btn-primary log-in", style: "background-color: #3f76ca" %>
         <% end %>
       </nav>
     </div>

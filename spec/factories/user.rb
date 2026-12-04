@@ -10,7 +10,7 @@ FactoryBot.define do
     full_name { FFaker::Name.name }
     given_name { full_name.split(" ").first }
     family_name { full_name.split(" ").last }
-    provider { :cas }
+    provider { :entra_id }
     after(:create) do |user, evaluator|
       evaluator.groups_to_admin.each do |group|
         user.add_role :group_admin, group
@@ -51,7 +51,7 @@ FactoryBot.define do
   factory :super_admin_user, class: "User" do
     uid { FFaker::InternetSE.login_user_name }
     email { "#{uid}@princeton.edu" }
-    provider { :cas }
+    provider { :entra_id }
     after(:create) do |user|
       User.new_super_admin(user.uid)
     end
@@ -60,13 +60,13 @@ FactoryBot.define do
   factory :external_user, class: "User" do
     uid { User.safe_uid(FFaker::InternetSE.user_name + ".abc@gmail.com") }
     email { "#{uid}@princeton.edu" }
-    provider { :cas }
+    provider { :entra_id }
   end
 
   factory :sidekiq_admin_user, class: "User" do
     uid { FFaker::InternetSE.login_user_name }
     email { "#{uid}@princeton.edu" }
-    provider { :cas }
+    provider { :entra_id }
     after(:create) do |user|
       User.new_super_admin(user.uid)
     end

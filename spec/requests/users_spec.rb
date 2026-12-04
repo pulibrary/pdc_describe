@@ -8,7 +8,7 @@ RSpec.describe "/users", type: :request do
     {
       uid: FFaker::InternetSE.login_user_name,
       email: FFaker::InternetSE.email,
-      provider: :cas
+      provider: :entra_id
     }
   end
 
@@ -75,7 +75,7 @@ RSpec.describe "/users", type: :request do
   end
 
   describe "GET /edit" do
-    it "redirects to CAS" do
+    it "redirects to sign in" do
       user = User.create! valid_attributes
       get edit_user_url(user)
       expect(response.code).to eq "302"

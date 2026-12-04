@@ -43,9 +43,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_25_185151) do
   end
 
   create_table "flipflop_features", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.boolean "enabled", default: false, null: false
     t.string "key", null: false
+    t.boolean "enabled", default: false, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
@@ -150,11 +150,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_25_185151) do
 
   create_table "work_activity_notifications", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.jsonb "email_sent", default: {"type" => "unknown"}
     t.datetime "read_at", precision: nil
     t.datetime "updated_at", null: false
     t.integer "user_id"
     t.integer "work_activity_id"
+    t.jsonb "email_sent", default: {"type" => "unknown"}
   end
 
   create_table "works", force: :cascade do |t|
