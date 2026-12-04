@@ -5,7 +5,6 @@ require "rails_helper"
 RSpec.describe User, type: :model do
   before { Group.create_defaults }
 
-  let(:access_token) { OmniAuth::AuthHash.new(provider: "cas", uid: "who", extra: { mail: "who@princeton.edu" }) }
   let(:access_token_entra) do
     OmniAuth::AuthHash.new(provider: "entra_id", uid: "<some really large random string>", credentials: nil,
                            info: { provider: "entra", first_name: "Entira", last_name: "User", full_name: "Entira User", email: "entira.user@example.edu" },
@@ -20,10 +19,6 @@ RSpec.describe User, type: :model do
                                                 upn: nil, uti: nil, ver: nil, wids: nil, xms_acd: nil, xms_act_fct: nil, xms_ftd: nil, xms_idrel: nil,
                                                 xms_pftexp: nil, xms_st: nil, xms_sub_fct: nil, xms_tcdt: nil, xms_tnt_fct: nil } })
   end
-  let(:access_token_pppl) { OmniAuth::AuthHash.new(provider: "cas", uid: "who", extra: { mail: "who@princeton.edu", departmentnumber: "31000" }) }
-  let(:access_token_super_admin) { OmniAuth::AuthHash.new(provider: "cas", uid: "fake1", extra: { mail: "fake@princeton.edu" }) }
-  let(:access_token_guest) { OmniAuth::AuthHash.new(provider: "cas", uid: "test.user@example.com", extra: { mail: "test.user@example.com@princeton.edu" }) }
-  let(:access_token_gap) { OmniAuth::AuthHash.new(provider: "cas", uid: "gap.user@example.com", extra: { givenname: "gap.user@example.com" }) }
   let(:access_token_entra_guest) do
     OmniAuth::AuthHash.new({ provider: "entra_id", uid: "9999-99-99-99-9999-99-99-99-9999",
                              info: { name: "Guest User", email: "guest.user@example.com", nickname: "mail#guest.user@example.com", first_name: nil, last_name: nil },
@@ -39,21 +34,15 @@ RSpec.describe User, type: :model do
                                                   xms_pftexp: nil, xms_st: nil, xms_sub_fct: nil, xms_tcdt: nil, xms_tnt_fct: nil } } })
   end
 
-  let(:access_token_full_extras) do
-    OmniAuth::AuthHash.new(provider: "cas", uid: "test123",
-                           extra: OmniAuth::AuthHash.new(mail: "who@princeton.edu", user: "test123", authnContextClass: "mfa-duo",
-                                                         campusid: "who.areyou", puresidentdepartmentnumber: "41999",
-                                                         title: "The Developer, Library - Information Technology.", uid: "test123",
-                                                         universityid: "999999999", displayname: "Areyou, Who", pudisplayname: "Areyou, Who",
-                                                         edupersonaffiliation: "staff", givenname: "Who",
-                                                         sn: "Areyou", department: "Library - Information Technology",
-                                                         edupersonprincipalname: "who@princeton.edu",
-                                                         puresidentdepartment: "Library - Information Technology",
-                                                         puaffiliation: "stf", departmentnumber: "41999", pustatus: "stf"))
+  let(:normal_user) { described_class.create!(uid: "who", email: "who@princeton.edu", provider: "entra_id") }
+  let(:pppl_user) do
+    described_class.create!(
+      uid: "pppl-who",
+      email: "pppl-who@princeton.edu",
+      provider: "entra_id",
+      default_group_id: Group.plasma_laboratory.id
+    )
   end
-
-  let(:normal_user) { described_class.from_cas(access_token) }
-  let(:pppl_user) { described_class.from_cas(access_token_pppl) }
   let(:super_admin_user) { described_class.new_super_admin("fake1") }
   let(:entra_user) { described_class.from_entra(access_token_entra) }
 
@@ -64,64 +53,6 @@ RSpec.describe User, type: :model do
   # rubocop:disable Layout/LineLength
   let(:csv_params) { { "First Name" => "Darryl", "Last Name" => "Williamson", "Net ID" => "fake_netid_dw1234", "PPPL Email" => "fake_email_dwilliamson1234@pppl.gov", "ORCID ID" => "0000-0000-0000-0000" } }
   # rubocop:enable Layout/LineLength
-
-  describe "#from_cas" do
-    it "returns a user object with a default group" do
-      user = described_class.from_cas(access_token)
-      expect(user).to be_a described_class
-      expect(user.default_group.id).to eq Group.default.id
-      expect(user.default_group.messages_enabled_for?(user:)).to be_truthy
-    end
-
-    it "sets the proper default group for a PPPL user" do
-      pppl_group = Group.where(code: "PPPL").first
-      pppl_user = described_class.from_cas(access_token_pppl)
-      expect(pppl_user).to be_a described_class
-      expect(pppl_user.default_group.id).to eq pppl_group.id
-      expect(pppl_user.default_group.messages_enabled_for?(user: pppl_user)).to be_truthy
-    end
-
-    it "sets the CAS info on new" do
-      user = described_class.from_cas(access_token_full_extras)
-      expect(user.email).to eq "who@princeton.edu"
-      expect(user.full_name).to eq "Areyou, Who"
-      expect(user.given_name).to eq "Who"
-      expect(user.family_name).to eq "Areyou"
-    end
-
-    it "updates an existing user with CAS info" do
-      # Create a user without CAS info
-      described_class.where(uid: "test123").delete_all
-      user = described_class.new(uid: "test123", email: "test123@princeton.edu")
-      user.save!
-      expect(user.given_name).to be nil
-
-      # ...make sure it's updated with CAS info
-      user = described_class.from_cas(access_token_full_extras)
-      expect(user.email).to eq "who@princeton.edu"
-      expect(user.full_name).to eq "Areyou, Who"
-      expect(user.given_name).to eq "Who"
-      expect(user.family_name).to eq "Areyou"
-    end
-
-    context "a guest cas user" do
-      it "redirects to home page with success notice" do
-        user = described_class.from_cas(access_token_guest)
-        expect(user.email).to eq "test.user@example.com@princeton.edu"
-        expect(user.uid).to eq "test_user_example_com"
-      end
-    end
-
-    context "GAP accounts" do
-      it "process GAP account correctly" do
-        # GAP accounts don't have the email on the email field,
-        # instead it comes buried in the givenname
-        user = described_class.from_cas(access_token_gap)
-        expect(user.email).to eq "gap.user@example.com"
-        expect(user.uid).to eq "gap_user_example_com"
-      end
-    end
-  end
 
   describe "#from_entra" do
     it "sets the entra info on new" do
@@ -169,8 +100,6 @@ RSpec.describe User, type: :model do
   end
 
   describe "#super_admin?" do
-    let(:normal_user) { described_class.from_cas(access_token) }
-
     it "is true if the user is in the super_admin config" do
       expect(super_admin_user.super_admin?).to eq true
     end

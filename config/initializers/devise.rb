@@ -59,7 +59,7 @@ Devise.setup do |config|
   # These keys will be downcased upon creating or modifying a user and when used
   # to authenticate or find a user. Default is :email.
   #
-  # Changed per https://github.com/pulibrary/pul-the-hard-way/blob/main/services/cas.md
+  # Princeton accounts authenticate on uid (netid), not email.
   # config.case_insensitive_keys = [:email]
   config.case_insensitive_keys = [:uid]
 
@@ -67,7 +67,7 @@ Devise.setup do |config|
   # These keys will have whitespace before and after removed upon creating or
   # modifying a user and when used to authenticate or find a user. Default is :email.
   #
-  # Changed per https://github.com/pulibrary/pul-the-hard-way/blob/main/services/cas.md
+  # Princeton accounts authenticate on uid (netid), not email.
   # config.strip_whitespace_keys = [:email]
   config.strip_whitespace_keys = [:uid]
 
@@ -288,8 +288,8 @@ Devise.setup do |config|
   #   manager.default_strategies(scope: :user).unshift :some_external_strategy
   # end
 
-  ## For CAS
-  config.omniauth :cas, host: "fed.princeton.edu", url: "https://fed.princeton.edu/cas"
+  # These settings apply to every OmniAuth provider. The Log In control posts,
+  # so GET and POST both stay allowed.
   OmniAuth.config.allowed_request_methods = [:get, :post]
   OmniAuth.config.request_validation_phase = OmniAuth::AuthenticityTokenProtection.new(allow_if: ->(_env) { true })
 
