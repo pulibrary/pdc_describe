@@ -1,7 +1,8 @@
 # frozen_string_literal: true
+
 require "rails_helper"
 
-RSpec.describe "Health Check Redis connections", type: :request do
+RSpec.describe "Health Check Redis connections" do
   let(:redis_provider_config) do
     HealthMonitor.configuration.providers.find { |provider| provider.is_a?(PULRedis) }.configuration
   end
