@@ -3,15 +3,13 @@
 require "rails_helper"
 
 RSpec.describe "Health Check Redis connections" do
-  let(:redis_provider_config) do
-    HealthMonitor.configuration.providers.find { |provider| provider.is_a?(PULRedis) }.configuration
-  end
+  let(:provider) { HealthMonitor.configuration.providers.find { |p| p.is_a?(PULRedis) } }
 
-  it "reuses a shared connection pool instead of opening a new Redis client per check" do
-    expect(redis_provider_config.connection).to be_a(ConnectionPool)
-
-    allow(Redis).to receive(:new).and_call_original
-    3.times { get "/health.json" }
-    expect(Redis).not_to have_received(:new)
+  # health-monitor-rails rebuilds its pool on every call to #redis unless it is
+  # handed a ConnectionPool, which leaked a socket per check (i8133).
+  it "reuses the configured connection pool on every check" do
+    expect(provider.configuration.connection).to be_a(ConnectionPool)
+    expect(provider.send(:redis)).to be(provider.configuration.connection)
+    expect(provider.send(:redis)).to be(provider.send(:redis))
   end
 end
