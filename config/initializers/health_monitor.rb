@@ -9,9 +9,13 @@ HealthMonitor.configure do |config|
     provider_config.config_name = "primary"
   end
 
-  # utilizing our own redis check so we do nothave key collisions
+  # utilizing our own redis check so we do not have key collisions.
+  # Pass a shared ConnectionPool rather than a url: given only a url,
+  # health-monitor-rails builds a new pool and Redis client on every call,
+  # leaking sockets until GC and exhausting the worker's file descriptors
+  # ("Too many open files - getaddrinfo").
   config.add_custom_provider(PULRedis).configure do |provider_config|
-    provider_config.url = RedisConfig.url
+    provider_config.connection = ConnectionPool.new(size: 2, timeout: 5) { Redis.new(url: RedisConfig.url) }
   end
 
   # Use our custom Cache checker instead of the default one
