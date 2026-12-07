@@ -6,6 +6,6 @@ staging:
 production:
   :concurrency: 5
 :queues:
-  - default
-  - low
+  - [default, 5]
+  - [low, 1]
 :max_retries: 25
