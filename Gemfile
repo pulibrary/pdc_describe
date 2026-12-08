@@ -72,7 +72,7 @@ group :development do
   gem "capistrano-passenger", require: false
   gem "capistrano-rails", "~> 1.4", require: false
   gem "foreman"
-  gem "mailcatcher"
+  gem "mailcatcher", require: false
   gem "web-console", ">= 4.1.0"
   gem "rack-mini-profiler"
 end
