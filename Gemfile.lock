@@ -8,6 +8,22 @@ GIT
       nokogiri
 
 GIT
+  remote: https://github.com/pulibrary/mailcatcher.git
+  revision: 31832770e599ba24ddbd5ea013572ade791d2a91
+  branch: carolyncole-patch-1
+  specs:
+    mailcatcher (0.11.0)
+      eventmachine (~> 1.0)
+      faye-websocket (~> 0.12.0)
+      mail (~> 2.3)
+      net-smtp
+      rack (~> 3.2, >= 3.2.6)
+      sinatra (~> 4.2, >= 4.2.1)
+      sqlite3 (~> 2.0)
+      thin (~> 2.0)
+      websocket-driver (~> 0.9.2)
+
+GIT
   remote: https://github.com/sul-dlss/datacite-ruby.git
   revision: 8ef2ec129a4f17cd3d3616d1a64614ae2959db9c
   branch: main
@@ -349,16 +365,6 @@ GEM
       net-imap
       net-pop
       net-smtp
-    mailcatcher (0.11.0)
-      eventmachine (~> 1.0)
-      faye-websocket (~> 0.12.0)
-      mail (~> 2.3)
-      net-smtp
-      rack (~> 3.2, >= 3.2.6)
-      sinatra (~> 4.2, >= 4.2.1)
-      sqlite3 (~> 2.0)
-      thin (~> 2.0)
-      websocket-driver (~> 0.8.2)
     marcel (1.2.1)
     matrix (0.4.3)
     method_source (1.1.0)
@@ -747,9 +753,9 @@ GEM
       diff-lcs (~> 1.3)
       hashdiff (>= 0.4.0, < 2.0.0)
     websocket (1.2.11)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.2)
       base64
-      websocket-extensions (>= 0.1.0)
+      websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
     whenever (1.1.4)
       chronic (>= 0.6.3)
@@ -808,7 +814,7 @@ DEPENDENCIES
   jbuilder
   kramdown
   listen (~> 3.3)
-  mailcatcher
+  mailcatcher!
   net-ftp
   net-imap
   net-pop
@@ -975,7 +981,7 @@ CHECKSUMS
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   loofah (2.25.3) sha256=545f14eef0cc2a7de80df560530d593232b7c07e515c5c4e37532d9cb5b0185c
   mail (2.9.1) sha256=06574eca475253d6c18145dd70af80d0eb970182d55053497c5f4d797ea160e8
-  mailcatcher (0.11.0) sha256=e6b3f2a328d23d6bdb0d0adf046636c164e8d82b13e0f64c5d2d37e279485384
+  mailcatcher (0.11.0)
   marcel (1.2.1) sha256=1678e9360e32f9eafa917c80029e2f6d10b2715c66a4b87b6d0da9b9cd1f859f
   matrix (0.4.3) sha256=a0d5ab7ddcc1973ff690ab361b67f359acbb16958d1dc072b8b956a286564c5b
   method_source (1.1.0) sha256=181301c9c45b731b4769bc81e8860e72f9161ad7d66dd99103c9ab84f560f5c5
@@ -1128,7 +1134,7 @@ CHECKSUMS
   web-console (4.3.0) sha256=e13b71301cdfc2093f155b5aa3a622db80b4672d1f2f713119cc7ec7ac6a6da4
   webmock (4.4.0) sha256=69d50c320368c5751ac1985a5f7aaa2466bada0b94fe8f5c3b034868782ae642
   websocket (1.2.11) sha256=b7e7a74e2410b5e85c25858b26b3322f29161e300935f70a0e0d3c35e0462737
-  websocket-driver (0.8.2) sha256=97c556b019bf3410b4961002ac501621e9322d3f8a7bc02161a09301cc4c4146
+  websocket-driver (0.9.2) sha256=e209b7fc987347ece48aec8ef724f6281ae8d3c540bf018f2cfb84923339f576
   websocket-extensions (0.3.0) sha256=1492aabd79218294b564e67e9ee6a90abdac1a2981d35a49848bbc39754f0752
   whenever (1.1.4) sha256=e49ac5ee80269df6d9e1ec0944f73cb68f83a3f6513798d31f1dec113acf519e
   xml-mapping (0.10.1) sha256=feb289880d8fc887879d4c7a8c6c4211b8e393c22cffb18d22abfb40ece3c937
