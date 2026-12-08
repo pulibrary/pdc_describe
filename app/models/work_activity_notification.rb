@@ -20,18 +20,16 @@ class WorkActivityNotification < ApplicationRecord
       if work_activity.activity_type == WorkActivity::MESSAGE
         update_email_sent("message")
         message = mailer.build_message
-        message.deliver_later unless Rails.env.development?
+        message.deliver_later(queue: "mailers") unless Rails.env.development?
 
       # state transition notifications
       elsif work_activity.activity_type == WorkActivity::NOTIFICATION
-        update_email_sent("state_transition")
-        mailer.build_message.deliver_later(wait: wait_time) unless Rails.env.development?
-
+        send_notification_messages(mailer)
       # Error publishing DOI or Curator self assigned and assigned
       else
         update_email_sent("system")
         message = mailer.build_message
-        message.deliver_later
+        message.deliver_later(queue: "mailers")
       end
     end
 
@@ -40,12 +38,15 @@ class WorkActivityNotification < ApplicationRecord
       save
     end
 
-    def wait_time
+    def send_notification_messages(mailer)
+      update_email_sent("state_transition")
+      return if Rails.env.development?
+
       work = work_activity.work
       if work.state == "approved"
-        90.minutes
+        mailer.build_message.deliver_later(queue: "high", wait: 90.minutes)
       else
-        10.seconds
+        mailer.build_message.deliver_later(queue: "mailers", wait: 10.seconds)
       end
     end
 
