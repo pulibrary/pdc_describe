@@ -30,16 +30,21 @@ To view the failed jobs queue you can go to: https://pdc-describe-prod.princeton
 
 If there are jobs in the "dead" queue the work-around to retry these jobs is as follow:
 
-* Connect to the VPN
-* From your machine, run the capistrano task to launch the Sidekiq console from your machine. This will open two tabs on your browser, once for each server where Sidekiq is running:
-```
-cap production sidekiq:console
-```
+* Go to the morgue tab click the "retry all" button at the bottom of the page. The jobs usually succeed when retried. (**Be careful the "delete all" button is next to the "retry all" button, don't click it**).
 
-* Go to the first tab that Capistrano opened (e.g. http://localhost:nnnn/describe/sidekiq/morgue) and click the "retry all" button at the bottom of the page. The jobs usually succeed when retried. (**Be careful the "delete all" button is next to the "retry all" button, don't click it**).
+## Queues
+Sidekiq queues are configured in Princeton-Ansbile.  We set up multiple services to run the different queues.  These services process the queues in different order so no queue will ever get stuck.
 
-  * After the retry you'll get an error message with something related to an SSL certificate. This is because we don't have a certificate on localhost. Remove the https from the URL to go back to the original page, you should see no "dead" jobs anymore.
+### High
+The high queue is utilized for publishing works and moving files from pre-curation to post-curation
 
-* Go to the second tab that Capistrano opened (e.g. http://localhost:xxxx/describe/sidekiq/morgue) and do the same.
+### Low
+The low queue is utilized for processing the upload snapshot jobs.  These update the data show on the work page
 
-It is important that you access the Sidekiq interface through the tabs that the Capistrano task opened because those tabs point directly to each of the individual servers. If you go through the load balancer the retry does not work.
+### Mailers
+The mailer queue is used for sending out all mail except the publish mail, which is sent on the high queue so it occurs after the files have been moved.
+
+### Default
+The default queue is used for all the other random jobs the system has.
+
+ is important that you access the Sidekiq interface through the tabs that the Capistrano task opened because those tabs point directly to each of the individual servers. If you go through the load balancer the retry does not work.
