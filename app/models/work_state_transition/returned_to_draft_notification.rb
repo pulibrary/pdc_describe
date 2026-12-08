@@ -6,7 +6,7 @@ module WorkStateTransition
       def send_messages
         update_email_sent("reject")
         mailer = NotificationMailer.with(user:, work_activity:)
-        mailer.reject_message.deliver_later
+        mailer.reject_message.deliver_later(queue: "mailers")
       end
   end
 end

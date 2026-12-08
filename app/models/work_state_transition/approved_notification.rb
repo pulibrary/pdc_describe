@@ -13,7 +13,7 @@ module WorkStateTransition
 
         # in other environments, wait 90 minutes to allow for the item to be published in Discovery
         else
-          mailer.publish_message.deliver_later(wait: 90.minutes)
+          mailer.publish_message.deliver_later(queue: "high", wait: 90.minutes)
         end
       end
   end
